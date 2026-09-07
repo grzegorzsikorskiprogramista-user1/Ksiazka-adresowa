@@ -14,6 +14,12 @@ struct Uzytkownik
     string nazwa,haslo;
 };
 
+struct Osoba
+{
+    int idOsoby ;
+    string imie, nazwisko, adres, email, numerTelefonu;
+};
+
 string wczytajLinie()
 {
     string wejscie = "";
@@ -106,6 +112,48 @@ void logowanie(const vector<Uzytkownik> &uzytkownicy)
                 }
             }
         }
+}
+
+void dodajOsobe(vector<Osoba> &osoby)
+{
+    Osoba nowaOsoba;
+
+    cout << "Imie: ";
+    nowaOsoba.imie = wczytajLinie();
+//    cout << "Nazwisko: ";
+//    nowaOsoba.nazwisko = wczytajLinie();
+//    cout << "Numer telefonu: ";
+//    nowaOsoba.numerTelefonu = wczytajLinie();
+//    cout << "Adres: ";
+//    nowaOsoba.adres = wczytajLinie();
+//    cout << "Email: ";
+//    nowaOsoba.email = wczytajLinie();
+
+    if (osoby.empty())
+    {
+        nowaOsoba.idOsoby = 1;
+    }
+    else
+    {
+        nowaOsoba.idOsoby = osoby.back().idOsoby + 1;
+    }
+
+    osoby.push_back(nowaOsoba);
+
+    fstream plik;
+    plik.open("Ksiazka_adresowa.txt", ios::out | ios::app);
+
+    if (plik.good())
+    {
+        plik << nowaOsoba.idOsoby << "|" << nowaOsoba.imie << "|" << nowaOsoba.nazwisko << "|"
+             << nowaOsoba.numerTelefonu << "|" << nowaOsoba.adres << "|" << nowaOsoba.email << "|" << endl;
+        plik.close();
+        cout << "Osoba zostala dodana!" << endl;
+    }
+    else
+    {
+        cout << "Nie udalo sie otworzyc pliku i zapisac danych." << endl;
+    }
 }
 
 int main()
