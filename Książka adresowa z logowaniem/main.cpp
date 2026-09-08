@@ -55,7 +55,6 @@ void rejestracja(vector<Uzytkownik> &uzytkownicy)
     cout << "Podaj nazwe uzytkownika: ";
     podanaNazwa = wczytajLinie();
 
-    // Sprawdzamy czy u�ytkownik ju� istnieje
     bool nazwaZajeta = true;
     while (nazwaZajeta)
     {
@@ -91,107 +90,164 @@ void rejestracja(vector<Uzytkownik> &uzytkownicy)
 }
 
 
-void logowanie(const vector<Uzytkownik> &uzytkownicy)
+int logowanie(const vector<Uzytkownik> &uzytkownicy)
 {
-    Uzytkownik nowyUzytkownik;
-    string podanaNazwa,podaneHaslo;
+    string podanaNazwa, podaneHaslo;
 
     cout << "Podaj nazwe uzytkownika: ";
     podanaNazwa = wczytajLinie();
 
-        for (size_t i = 0; i < uzytkownicy.size(); i++)
+    for (size_t i = 0; i < uzytkownicy.size(); i++)
+    {
+        if (uzytkownicy[i].nazwa == podanaNazwa)
         {
-            if (uzytkownicy[i].nazwa == podanaNazwa)
-            {
-                cout << "Podaj haslo: ";
-                podaneHaslo = wczytajLinie();
+            cout << "Podaj haslo: ";
+            podaneHaslo = wczytajLinie();
 
-                if (uzytkownicy[i].haslo == podaneHaslo)
-                {
-                    cout << "Zostales zalogowany " << endl;
-                }
+            if (uzytkownicy[i].haslo == podaneHaslo)
+            {
+                cout << "Zostales zalogowany pomyślnie!" << endl;
+                return uzytkownicy[i].idOsoby;
+            }
+            else
+            {
+                cout << "Hasło nieprawidłowe." << endl;
+                return 0;
             }
         }
+    }
+
+    cout << "Nie znaleziono użytkownika o takiej nazwie." << endl;
+    return 0;
 }
 
-void dodajOsobe(vector<Osoba> &osoby)
-{
-    Osoba nowaOsoba;
 
-    cout << "Imie: ";
-    nowaOsoba.imie = wczytajLinie();
-//    cout << "Nazwisko: ";
-//    nowaOsoba.nazwisko = wczytajLinie();
-//    cout << "Numer telefonu: ";
-//    nowaOsoba.numerTelefonu = wczytajLinie();
-//    cout << "Adres: ";
-//    nowaOsoba.adres = wczytajLinie();
-//    cout << "Email: ";
-//    nowaOsoba.email = wczytajLinie();
-
-    if (osoby.empty())
-    {
-        nowaOsoba.idOsoby = 1;
-    }
-    else
-    {
-        nowaOsoba.idOsoby = osoby.back().idOsoby + 1;
-    }
-
-    osoby.push_back(nowaOsoba);
-
-    fstream plik;
-    plik.open("Ksiazka_adresowa.txt", ios::out | ios::app);
-
-    if (plik.good())
-    {
-        plik << nowaOsoba.idOsoby << "|" << nowaOsoba.imie << "|" << nowaOsoba.nazwisko << "|"
-             << nowaOsoba.numerTelefonu << "|" << nowaOsoba.adres << "|" << nowaOsoba.email << "|" << endl;
-        plik.close();
-        cout << "Osoba zostala dodana!" << endl;
-    }
-    else
-    {
-        cout << "Nie udalo sie otworzyc pliku i zapisac danych." << endl;
-    }
-}
+//void dodajOsobe(vector<Osoba> &osoby)
+//{
+//    Osoba nowaOsoba;
+//
+//    cout << "Imie: ";
+//    nowaOsoba.imie = wczytajLinie();
+////    cout << "Nazwisko: ";
+////    nowaOsoba.nazwisko = wczytajLinie();
+////    cout << "Numer telefonu: ";
+////    nowaOsoba.numerTelefonu = wczytajLinie();
+////    cout << "Adres: ";
+////    nowaOsoba.adres = wczytajLinie();
+////    cout << "Email: ";
+////    nowaOsoba.email = wczytajLinie();
+//
+//    if (osoby.empty())
+//    {
+//        nowaOsoba.idOsoby = 1;
+//    }
+//    else
+//    {
+//        nowaOsoba.idOsoby = osoby.back().idOsoby + 1;
+//    }
+//
+//    osoby.push_back(nowaOsoba);
+//
+//    fstream plik;
+//    plik.open("Ksiazka_adresowa.txt", ios::out | ios::app);
+//
+//    if (plik.good())
+//    {
+//        plik << nowaOsoba.idOsoby << "|" << nowaOsoba.imie << "|" << nowaOsoba.nazwisko << "|"
+//             << nowaOsoba.numerTelefonu << "|" << nowaOsoba.adres << "|" << nowaOsoba.email << "|" << endl;
+//        plik.close();
+//        cout << "Osoba zostala dodana!" << endl;
+//    }
+//    else
+//    {
+//        cout << "Nie udalo sie otworzyc pliku i zapisac danych." << endl;
+//    }
+//}
 
 int main()
 {
+    vector<Osoba> osoby;
     vector<Uzytkownik> uzytkownicy;
     char wybor;
 
+    int idZalogowanegoUzytkownika = 0;
+
 //    wczytajZPlikuOsoby(osoby);
 
-    while(true)
+while (true) // POPRAWKA: Pętla utrzymująca program w działaniu
+    {
+        if (idZalogowanegoUzytkownika == 0)
+        {
+            system("cls");
+            cout << "=== PANEL UZYtkOWNIKA ===" << endl;
+            cout << "1. Rejestracja" << endl;
+            cout << "2. Logowanie" << endl;
+            cout << "9. Koniec pracy" << endl;
+            cout << "Twoj wybor: ";
+
+            wybor = wczytajZnak();
+
+            switch(wybor)
+            {
+            case '1':
+                rejestracja(uzytkownicy);
+                break;
+            case '2':
+                idZalogowanegoUzytkownika = logowanie(uzytkownicy);
+                break;
+            case '9':
+                cout << "Koniec programu." << endl;
+                exit(0);
+            default:
+                cout << "Nie ma takiej opcji w menu." << endl;
+            }
+        }
+    else // Jeśli ID > 0, użytkownik jest zalogowany – przechodzimy do właściwej aplikacji
     {
         system("cls");
-        cout << "=== KSIAZKA ADRESOWA ===" << endl;
-        cout << "1. Rejestracja" << endl;
-        cout << "2. Logowanie " << endl;
-        cout << "9. Koniec pracy" << endl;
+        cout << "=== KSIAZKA ADRESOWA (Zalogowany ID: " << idZalogowanegoUzytkownika << ") ===" << endl;
+        cout << "1. Dodaj adresata" << endl;
+        cout << "2. Wyszukaj adresata" << endl;
+        cout << "3. Wyswietl wszystkich adresatow" << endl;
+        cout << "5. Usun adresata" << endl;
+        cout << "6. Edytuj adresata" << endl;
+        cout << "8. Zmien haslo" << endl;
+        cout << "9. Wyloguj sie" << endl;
         cout << "Twoj wybor: ";
 
         wybor = wczytajZnak();
 
-        switch(wybor)
-        {
-        case '1':
-            rejestracja(uzytkownicy);
-            break;
-        case '2':
-            logowanie(uzytkownicy);
-            break;
-        case '9':
-            cout << "Koniec programu." << endl;
-            exit(0);
-        default:
-            cout << "Nie ma takiej opcji w menu." << endl;
-        }
-
-        system("pause");
+//        switch(wybor)
+//        {
+//        case '1':
+//            dodajOsobe(osoby, idZalogowanegoUzytkownika);
+//            break;
+//        case '2':
+//            wyszukajOsobePoImieniu(osoby);
+//            break;
+//        case '3':
+//            wyszukajOsobePoNazwisku(osoby);
+//            break;
+//        case '4':
+//            wyswietlWszystkieOsoby(osoby);
+//            break;
+//        case '5':
+//            usunOsobe(osoby);
+//            break;
+//        case '6':
+//            edytujOsobe(osoby);
+//            break;
+//        case '9':
+//            idZalogowanegoUzytkownika = 0; // Wylogowanie resetuje ID do 0
+//            cout << "Wylogowano pomyślnie." << endl;
+//            break;
+//        default:
+//            cout << "Nie ma takiej opcji w menu." << endl;
+//        }
     }
+}
+    system("pause");
 
-    return 0;
+return 0;
 
 }

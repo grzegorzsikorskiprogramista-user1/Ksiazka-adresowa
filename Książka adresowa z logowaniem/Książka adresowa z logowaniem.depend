@@ -1,0 +1,10 @@
+# depslib dependency file v1.0
+1788804140 source:c:\projects\c++\20. ksi¹¿ka adresowa z u¿ytkownikami\ksi¹¿ka adresowa z logowaniem\main.cpp
+	<iostream>
+	<windows.h>
+	<fstream>
+	<string>
+	<cstdlib>
+	<sstream>
+	<vector>
+
