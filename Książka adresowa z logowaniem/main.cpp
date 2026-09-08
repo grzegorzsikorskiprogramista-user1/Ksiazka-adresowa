@@ -46,6 +46,34 @@ char wczytajZnak()
     return znak;
 }
 
+void wczytajZPlikuUzytkownikow(vector<Uzytkownik> &uzytkownicy)
+{
+    string linia;
+    fstream plik;
+    plik.open("Uzytkownicy.txt", ios::in);
+
+    if (plik.good())
+    {
+        while (getline(plik, linia))
+        {
+            stringstream strumien(linia);
+            string dane;
+            Uzytkownik wczytanyUzytkownik;
+
+
+            getline(strumien, dane, '|');
+            wczytanyUzytkownik.idOsoby = stoi(dane);
+            getline(strumien, dane, '|');
+            wczytanyUzytkownik.nazwa = dane;
+            getline(strumien, dane, '|');
+            wczytanyUzytkownik.haslo = dane;
+
+            uzytkownicy.push_back(wczytanyUzytkownik);
+        }
+        plik.close();
+    }
+}
+
 void rejestracja(vector<Uzytkownik> &uzytkownicy)
 
 {
@@ -189,6 +217,7 @@ int main()
     char wybor;
 
     int idZalogowanegoUzytkownika = 0;
+    wczytajZPlikuUzytkownikow(uzytkownicy);
 
 //    wczytajZPlikuOsoby(osoby);
 
