@@ -52,6 +52,7 @@ void wczytajZPlikuUzytkownikow(vector<Uzytkownik> &uzytkownicy)
     fstream plik;
     plik.open("Uzytkownicy.txt", ios::in);
 
+
     if (plik.good())
     {
         while (getline(plik, linia))
@@ -69,6 +70,47 @@ void wczytajZPlikuUzytkownikow(vector<Uzytkownik> &uzytkownicy)
             wczytanyUzytkownik.haslo = dane;
 
             uzytkownicy.push_back(wczytanyUzytkownik);
+        }
+        plik.close();
+    }
+}
+
+void wczytajZPlikuOsoby(vector<Osoba> &osoby,int idZalogowanegoUzytkownika)
+{
+    string linia;
+    fstream plik;
+    plik.open("Ksiazka_adresowa.txt", ios::in);
+
+    if (plik.good())
+    {
+
+        while (getline(plik, linia))
+        {
+            stringstream strumien(linia);
+            string dane;
+            Osoba wczytanaOsoba;
+
+            int idOsobyZalogowanej = 0;
+
+            getline(strumien, dane, '|');
+            idOsobyZalogowanej = stoi(dane);
+            getline(strumien, dane, '|');
+            wczytanaOsoba.idOsoby = stoi(dane);
+            getline(strumien, dane, '|');
+            wczytanaOsoba.imie = dane;
+//            getline(strumien, dane, '|');
+//            wczytanaOsoba.nazwisko = dane;
+//            getline(strumien, dane, '|');
+//            wczytanaOsoba.numerTelefonu = dane;
+//            getline(strumien, dane, '|');
+//            wczytanaOsoba.adres = dane;
+//            getline(strumien, dane, '|');
+//            wczytanaOsoba.email = dane;
+
+            if (idOsobyZalogowanej == idZalogowanegoUzytkownika)
+            {
+                osoby.push_back(wczytanaOsoba);
+            }
         }
         plik.close();
     }
@@ -210,6 +252,57 @@ void dodajOsobe(vector<Osoba> &osoby,int idZalogowanegoUzytkownika)
     }
 }
 
+void wyszukajOsobePoImieniu(const vector<Osoba> &osoby,int idZalogowanegoUzytkownika)
+{
+    string imie;
+    cout << "Podaj imie: ";
+    imie = wczytajLinie();
+    bool znaleziono = false;
+
+    for (const Osoba &osoba : osoby)
+    {
+        if (osoba.imie == imie)
+        {
+            cout << "IdUzytkownika: " << idZalogowanegoUzytkownika << endl;
+            cout << "Id: " << osoba.idOsoby << endl;
+            cout << "Imie: " << osoba.imie << endl;
+//            cout << "Nazwisko: " << osoba.nazwisko << endl;
+//            cout << "Numer telefonu: " << osoba.numerTelefonu << endl;
+//            cout << "Adres: " << osoba.adres << endl;
+//            cout << "Email: " << osoba.email << endl;
+            cout << "-------------------" << endl;
+            znaleziono = true;
+        }
+    }
+
+    if (!znaleziono)
+    {
+        cout << "Nie ma takiej osoby w bazie." << endl;
+    }
+}
+
+void wyswietlWszystkieOsoby(const vector<Osoba> &osoby, int idZalogowanegoUzytkownika)
+{
+    if (osoby.empty())
+    {
+        cout << "Baza jest pusta." << endl;
+    }
+    else
+    {
+        for (const Osoba &osoba : osoby)
+        {
+            cout << "IdUzytkownika: " << idZalogowanegoUzytkownika << endl;
+            cout << "Id: " << osoba.idOsoby << endl;
+            cout << "Imie: " << osoba.imie << endl;
+//            cout << "Nazwisko: " << osoba.nazwisko << endl;
+//            cout << "Numer telefonu: " << osoba.numerTelefonu << endl;
+//            cout << "Adres: " << osoba.adres << endl;
+//            cout << "Email: " << osoba.email << endl;
+            cout << "-------------------" << endl;
+        }
+    }
+}
+
 int main()
 {
     vector<Osoba> osoby;
@@ -219,9 +312,9 @@ int main()
     int idZalogowanegoUzytkownika = 0;
     wczytajZPlikuUzytkownikow(uzytkownicy);
 
-//    wczytajZPlikuOsoby(osoby);
+    wczytajZPlikuOsoby(osoby,idZalogowanegoUzytkownika);
 
-while (true) // POPRAWKA: Pętla utrzymująca program w działaniu
+while (true)
     {
         if (idZalogowanegoUzytkownika == 0)
         {
@@ -241,6 +334,11 @@ while (true) // POPRAWKA: Pętla utrzymująca program w działaniu
                 break;
             case '2':
                 idZalogowanegoUzytkownika = logowanie(uzytkownicy);
+                if (idZalogowanegoUzytkownika > 0)
+                {
+                    osoby.clear();
+                    wczytajZPlikuOsoby(osoby, idZalogowanegoUzytkownika);
+                }
                 break;
             case '9':
                 cout << "Koniec programu." << endl;
@@ -249,17 +347,18 @@ while (true) // POPRAWKA: Pętla utrzymująca program w działaniu
                 cout << "Nie ma takiej opcji w menu." << endl;
             }
         }
-    else // Jeśli ID > 0, użytkownik jest zalogowany – przechodzimy do właściwej aplikacji
+    else
     {
         system("cls");
         cout << "=== KSIAZKA ADRESOWA (Zalogowany ID: " << idZalogowanegoUzytkownika << ") ===" << endl;
         cout << "1. Dodaj adresata" << endl;
-        cout << "2. Wyszukaj adresata" << endl;
-        cout << "3. Wyswietl wszystkich adresatow" << endl;
+        cout << "2. Wyszukaj adresata po imieniu" << endl;
+        cout << "3. Wyszukaj adresata po nazwisku" << endl;
+        cout << "4. Wyswietl wszystkich adresatow" << endl;
         cout << "5. Usun adresata" << endl;
         cout << "6. Edytuj adresata" << endl;
-        cout << "8. Zmien haslo" << endl;
-        cout << "9. Wyloguj sie" << endl;
+        cout << "7. Zmien haslo" << endl;
+        cout << "8. Wyloguj sie" << endl;
         cout << "Twoj wybor: ";
 
         wybor = wczytajZnak();
@@ -269,31 +368,36 @@ while (true) // POPRAWKA: Pętla utrzymująca program w działaniu
         case '1':
             dodajOsobe(osoby, idZalogowanegoUzytkownika);
             break;
-//        case '2':
-//            wyszukajOsobePoImieniu(osoby);
-//            break;
+        case '2':
+            wyszukajOsobePoImieniu(osoby,idZalogowanegoUzytkownika);
+            break;
 //        case '3':
 //            wyszukajOsobePoNazwisku(osoby);
 //            break;
-//        case '4':
-//            wyswietlWszystkieOsoby(osoby);
-//            break;
+        case '4':
+            wyswietlWszystkieOsoby(osoby,idZalogowanegoUzytkownika);
+            break;
 //        case '5':
 //            usunOsobe(osoby);
 //            break;
 //        case '6':
 //            edytujOsobe(osoby);
 //            break;
-        case '9':
-            idZalogowanegoUzytkownika = 0; // Wylogowanie resetuje ID do 0
+//        case '7':
+//            zmienHaslo(uzytkownicy);
+//            break;
+        case '8':
+            idZalogowanegoUzytkownika = 0;
             cout << "Wylogowano pomyślnie." << endl;
+            osoby.clear();
             break;
         default:
             cout << "Nie ma takiej opcji w menu." << endl;
         }
+        system("pause");
     }
 }
-    system("pause");
+
 
 return 0;
 

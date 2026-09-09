@@ -1,6 +1,7 @@
 1|1|Beata
 1|2|Gabriel
 1|3|Renata
-2|4|Danuta
-2|5|Tatiana
-2|6|Sylwester
+1|4|Daniel
+1|5|Zygmunt
+2|1|Ryszard
+2|2|Danuta
