@@ -83,7 +83,6 @@ void wczytajZPlikuOsoby(vector<Osoba> &osoby,int idZalogowanegoUzytkownika)
 
     if (plik.good())
     {
-
         while (getline(plik, linia))
         {
             stringstream strumien(linia);
@@ -114,6 +113,33 @@ void wczytajZPlikuOsoby(vector<Osoba> &osoby,int idZalogowanegoUzytkownika)
         }
         plik.close();
     }
+}
+
+int pobierzOstatnieIdOsobyZPliku()
+{
+    int ostatnieId = 0;
+    string linia;
+    fstream plik;
+    plik.open("Ksiazka_adresowa.txt", ios::in);
+
+    if (plik.good())
+    {
+        while (getline(plik, linia))
+        {
+            stringstream strumien(linia);
+            string dane;
+
+            getline(strumien, dane, '|');
+            getline(strumien, dane, '|');
+
+            if (!dane.empty())
+            {
+                ostatnieId = stoi(dane);
+            }
+        }
+        plik.close();
+    }
+return ostatnieId;
 }
 
 void rejestracja(vector<Uzytkownik> &uzytkownicy)
@@ -223,14 +249,7 @@ void dodajOsobe(vector<Osoba> &osoby,int idZalogowanegoUzytkownika)
 //    cout << "Email: ";
 //    nowaOsoba.email = wczytajLinie();
 
-    if (osoby.empty())
-    {
-        nowaOsoba.idOsoby = 1;
-    }
-    else
-    {
-        nowaOsoba.idOsoby = osoby.back().idOsoby + 1;
-    }
+    nowaOsoba.idOsoby = pobierzOstatnieIdOsobyZPliku() + 1;
 
     osoby.push_back(nowaOsoba);
 
@@ -267,6 +286,35 @@ void wyszukajOsobePoImieniu(const vector<Osoba> &osoby,int idZalogowanegoUzytkow
             cout << "Id: " << osoba.idOsoby << endl;
             cout << "Imie: " << osoba.imie << endl;
 //            cout << "Nazwisko: " << osoba.nazwisko << endl;
+//            cout << "Numer telefonu: " << osoba.numerTelefonu << endl;
+//            cout << "Adres: " << osoba.adres << endl;
+//            cout << "Email: " << osoba.email << endl;
+            cout << "-------------------" << endl;
+            znaleziono = true;
+        }
+    }
+
+    if (!znaleziono)
+    {
+        cout << "Nie ma takiej osoby w bazie." << endl;
+    }
+}
+
+void wyszukajOsobePoNazwisku(const vector<Osoba> &osoby,int idZalogowanegoUzytkownika)
+{
+    string nazwisko;
+    cout << "Podaj nazwisko: ";
+    nazwisko = wczytajLinie();
+    bool znaleziono = false;
+
+    for (const Osoba &osoba : osoby)
+    {
+        if (osoba.nazwisko == nazwisko)
+        {
+            cout << "IdUzytkownika: " << idZalogowanegoUzytkownika << endl;
+            cout << "Id: " << osoba.idOsoby << endl;
+//            cout << "Imie: " << osoba.imie << endl;
+            cout << "Nazwisko: " << osoba.nazwisko << endl;
 //            cout << "Numer telefonu: " << osoba.numerTelefonu << endl;
 //            cout << "Adres: " << osoba.adres << endl;
 //            cout << "Email: " << osoba.email << endl;
@@ -388,7 +436,7 @@ while (true)
 //            break;
         case '8':
             idZalogowanegoUzytkownika = 0;
-            cout << "Wylogowano pomyślnie." << endl;
+            cout << "Wylogowano pomyslnie." << endl;
             osoby.clear();
             break;
         default:
