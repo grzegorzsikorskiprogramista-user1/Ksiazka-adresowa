@@ -418,7 +418,6 @@ void edytujOsobe(vector<Osoba> &osoby, int idZalogowanegoUzytkownika)
     bool znaleziono = false;
     Osoba zaktualizowanaOsoba;
 
-    // 1. ZMIANA DANYCH W WEKTORZE (W PAMIĘCI)
     for (size_t i = 0; i < osoby.size(); i++)
     {
         if (osoby[i].idOsoby == idDoModyfikacji)
@@ -457,7 +456,7 @@ void edytujOsobe(vector<Osoba> &osoby, int idZalogowanegoUzytkownika)
                     cout << "Nazwisko zostalo zmienione na: " << osoby[i].nazwisko << endl;
                     break;
                 case '3':
-                    osoby[i].numerTelefonu = nowaWartosc; //
+                    osoby[i].numerTelefonu = nowaWartosc;
                     cout << "Numer tel. zostal zmieniony na: " << osoby[i].numerTelefonu << endl;
                     break;
                 case '4':
@@ -486,7 +485,6 @@ void edytujOsobe(vector<Osoba> &osoby, int idZalogowanegoUzytkownika)
         return;
     }
 
-    // 2. ZAPIS DO PLIKU TYMCZASOWEGO
     fstream plikOdczyt, plikZapis;
     plikOdczyt.open("Ksiazka_adresowa.txt", ios::in);
     plikZapis.open("Ksiazka_adresowa_tymczasowa.txt", ios::out);
@@ -495,21 +493,17 @@ void edytujOsobe(vector<Osoba> &osoby, int idZalogowanegoUzytkownika)
         string linia;
         while (getline(plikOdczyt, linia))
         {
-            // Pomijamy puste linie
             if (linia.empty()) continue;
 
             stringstream strumien(linia);
             string dane;
 
-            // Pobieramy ID użytkownika
             getline(strumien, dane, '|');
             int idUzytkownikaWPliku = stoi(dane);
 
-            // Pobieramy ID osoby
             getline(strumien, dane, '|');
             int idOsobyWPliku = stoi(dane);
 
-            // Jeśli to ID osoby, którą edytowaliśmy, wpisujemy zaktualizowane dane
             if (idOsobyWPliku == idDoModyfikacji)
             {
                 plikZapis << idUzytkownikaWPliku << "|"
@@ -523,15 +517,13 @@ void edytujOsobe(vector<Osoba> &osoby, int idZalogowanegoUzytkownika)
             }
             else
             {
-                // Jeśli to inna osoba, po prostu przepisujemy oryginalną linię
                 plikZapis << linia << endl;
             }
         }
         plikOdczyt.close();
         plikZapis.close();
 
-        // 3. PODMIANA PLIKÓW
-        remove("Ksiazka_adresowa.txt"); // Najpierw musisz usunąć stary plik
+        remove("Ksiazka_adresowa.txt");
         rename("Ksiazka_adresowa_tymczasowa.txt", "Ksiazka_adresowa.txt");
     }
     else
@@ -540,6 +532,73 @@ void edytujOsobe(vector<Osoba> &osoby, int idZalogowanegoUzytkownika)
     }
 }
 
+void usunOsobe(vector<Osoba> &osoby, int idZalogowanegoUzytkownika)
+{
+    int idDoUsuniecia = 0;
+    cout << "Podaj ID osoby, ktora chcesz usunac: ";
+    cin >> idDoUsuniecia;
+    cin.ignore();
+
+    bool znaleziono = false;
+
+    for (size_t i = 0; i < osoby.size(); i++)
+    {
+        if (osoby[i].idOsoby == idDoUsuniecia)
+        {
+            osoby.erase(osoby.begin() + i);
+            cout << "Osoba o ID " << idDoUsuniecia << " zostala usunieta." << endl;
+            znaleziono = true;
+            break;
+        }
+    }
+
+    if (!znaleziono)
+    {
+        cout << "Nie znaleziono osoby o takim ID." << endl;
+        return;
+    }
+
+    fstream plikOdczyt, plikZapis;
+    plikOdczyt.open("Ksiazka_adresowa.txt", ios::in);
+    plikZapis.open("Ksiazka_adresowa_tymczasowa.txt", ios::out);
+
+    if (plikOdczyt.good() && plikZapis.good())
+    {
+        string linia;
+        while (getline(plikOdczyt, linia))
+        {
+            if (linia.empty()) continue;
+
+            stringstream strumien(linia);
+            string dane;
+
+            getline(strumien, dane, '|');
+//            int idUzytkownikaWPliku = stoi(dane);
+
+            getline(strumien, dane, '|');
+            int idOsobyWPliku = stoi(dane);
+
+
+            if (idOsobyWPliku == idDoUsuniecia)
+            {
+                continue;
+            }
+            else
+            {
+                plikZapis << linia << endl;
+            }
+        }
+        plikOdczyt.close();
+        plikZapis.close();
+
+        remove("Ksiazka_adresowa.txt");
+        rename("Ksiazka_adresowa_tymczasowa.txt", "Ksiazka_adresowa.txt");
+    }
+    else
+    {
+        cout << "Nie udalo sie otworzyc plikow w celu aktualizacji danych." << endl;
+    }
+}
 
 int main()
 {
@@ -615,9 +674,9 @@ int main()
             case '4':
                 wyswietlWszystkieOsoby(osoby,idZalogowanegoUzytkownika);
                 break;
-//        case '5':
-//            usunOsobe(osoby);
-//            break;
+        case '5':
+            usunOsobe(osoby,idZalogowanegoUzytkownika);
+            break;
         case '6':
             edytujOsobe(osoby,idZalogowanegoUzytkownika);
             break;

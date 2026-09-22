@@ -1,5 +1,4 @@
 1|1|Beata
-1|2|Grzegorz
 1|3|Renata
 1|4|Daniel
 1|5|Zygmunt
