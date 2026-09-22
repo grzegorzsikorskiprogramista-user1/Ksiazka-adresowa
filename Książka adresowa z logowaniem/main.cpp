@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <sstream>
 #include <vector>
+#include <cstdio>
 
 using namespace std;
 
@@ -74,7 +75,6 @@ void wczytajZPlikuUzytkownikow(vector<Uzytkownik> &uzytkownicy)
         plik.close();
     }
 }
-
 void wczytajZPlikuOsoby(vector<Osoba> &osoby,int idZalogowanegoUzytkownika)
 {
     string linia;
@@ -115,6 +115,44 @@ void wczytajZPlikuOsoby(vector<Osoba> &osoby,int idZalogowanegoUzytkownika)
     }
 }
 
+void wczytajZPlikuOsobyWszystkie(vector<Osoba> &osoby)
+{
+    string linia;
+    fstream plik;
+    plik.open("Ksiazka_adresowa.txt", ios::in);
+
+    if (plik.good())
+    {
+        while (getline(plik, linia))
+        {
+            stringstream strumien(linia);
+            string dane;
+            Osoba wczytanaOsoba;
+
+            int idOsobyZalogowanej = 0;
+
+            getline(strumien, dane, '|');
+            idOsobyZalogowanej = stoi(dane);
+            getline(strumien, dane, '|');
+            wczytanaOsoba.idOsoby = stoi(dane);
+            getline(strumien, dane, '|');
+            wczytanaOsoba.imie = dane;
+//            getline(strumien, dane, '|');
+//            wczytanaOsoba.nazwisko = dane;
+//            getline(strumien, dane, '|');
+//            wczytanaOsoba.numerTelefonu = dane;
+//            getline(strumien, dane, '|');
+//            wczytanaOsoba.adres = dane;
+//            getline(strumien, dane, '|');
+//            wczytanaOsoba.email = dane;
+
+            osoby.push_back(wczytanaOsoba);
+
+        }
+        plik.close();
+    }
+}
+
 int pobierzOstatnieIdOsobyZPliku()
 {
     int ostatnieId = 0;
@@ -139,7 +177,7 @@ int pobierzOstatnieIdOsobyZPliku()
         }
         plik.close();
     }
-return ostatnieId;
+    return ostatnieId;
 }
 
 void rejestracja(vector<Uzytkownik> &uzytkownicy)
@@ -328,28 +366,180 @@ void wyszukajOsobePoNazwisku(const vector<Osoba> &osoby,int idZalogowanegoUzytko
         cout << "Nie ma takiej osoby w bazie." << endl;
     }
 }
-
 void wyswietlWszystkieOsoby(const vector<Osoba> &osoby, int idZalogowanegoUzytkownika)
+
 {
+
     if (osoby.empty())
+
     {
+
         cout << "Baza jest pusta." << endl;
+
+    }
+
+    else
+
+    {
+
+        for (const Osoba &osoba : osoby)
+
+        {
+
+            cout << "IdUzytkownika: " << idZalogowanegoUzytkownika << endl;
+
+            cout << "Id: " << osoba.idOsoby << endl;
+
+            cout << "Imie: " << osoba.imie << endl;
+
+//            cout << "Nazwisko: " << osoba.nazwisko << endl;
+
+//            cout << "Numer telefonu: " << osoba.numerTelefonu << endl;
+
+//            cout << "Adres: " << osoba.adres << endl;
+
+//            cout << "Email: " << osoba.email << endl;
+
+            cout << "-------------------" << endl;
+
+        }
+
+    }
+
+}
+
+void edytujOsobe(vector<Osoba> &osoby, int idZalogowanegoUzytkownika)
+{
+    int idDoModyfikacji = 0;
+    cout << "Podaj ID osoby, ktora chcesz edytowac: ";
+    cin >> idDoModyfikacji;
+    cin.ignore();
+
+    bool znaleziono = false;
+    Osoba zaktualizowanaOsoba;
+
+    // 1. ZMIANA DANYCH W WEKTORZE (W PAMIĘCI)
+    for (size_t i = 0; i < osoby.size(); i++)
+    {
+        if (osoby[i].idOsoby == idDoModyfikacji)
+        {
+            znaleziono = true;
+            cout << "Podaj, ktora dana chcesz zmienic: " << endl;
+            cout << "1. Imie" << endl;
+//          cout << "2. Nazwisko" << endl;
+//          cout << "3. Numer telefonu" << endl;
+//          cout << "4. Adres" << endl;
+//          cout << "5. Email" << endl;
+            cout << "9. Wyjscie do poprzedniego menu" << endl;
+            cout << "-------------------" << endl;
+
+            char wybor = wczytajZnak();
+
+            if (wybor == '9')
+            {
+                cout << "Powrot do menu glownego." << endl;
+                return;
+            }
+
+            if (wybor >= '1' && wybor <= '5')
+            {
+                cout << "Podaj nowa wartosc: ";
+                string nowaWartosc = wczytajLinie();
+
+                switch(wybor)
+                {
+                case '1':
+                    osoby[i].imie = nowaWartosc;
+                    cout << "Imie zostalo zmienione na: " << osoby[i].imie << endl;
+                    break;
+                case '2':
+                    osoby[i].nazwisko = nowaWartosc;
+                    cout << "Nazwisko zostalo zmienione na: " << osoby[i].nazwisko << endl;
+                    break;
+                case '3':
+                    osoby[i].numerTelefonu = nowaWartosc; //
+                    cout << "Numer tel. zostal zmieniony na: " << osoby[i].numerTelefonu << endl;
+                    break;
+                case '4':
+                    osoby[i].adres = nowaWartosc;
+                    cout << "Adres zostal zmieniony na: " << osoby[i].adres << endl;
+                    break;
+                case '5':
+                    osoby[i].email = nowaWartosc;
+                    cout << "Email zostal zmieniony na: " << osoby[i].email << endl;
+                    break;
+                }
+                zaktualizowanaOsoba = osoby[i];
+            }
+            else
+            {
+                cout << "Nie ma takiej opcji w menu." << endl;
+                return;
+            }
+            break;
+        }
+    }
+
+    if (!znaleziono)
+    {
+        cout << "Nie znaleziono osoby o takim ID." << endl;
+        return;
+    }
+
+    // 2. ZAPIS DO PLIKU TYMCZASOWEGO
+    fstream plikOdczyt, plikZapis;
+    plikOdczyt.open("Ksiazka_adresowa.txt", ios::in);
+    plikZapis.open("Ksiazka_adresowa_tymczasowa.txt", ios::out);
+    if (plikOdczyt.good() && plikZapis.good())
+    {
+        string linia;
+        while (getline(plikOdczyt, linia))
+        {
+            // Pomijamy puste linie
+            if (linia.empty()) continue;
+
+            stringstream strumien(linia);
+            string dane;
+
+            // Pobieramy ID użytkownika
+            getline(strumien, dane, '|');
+            int idUzytkownikaWPliku = stoi(dane);
+
+            // Pobieramy ID osoby
+            getline(strumien, dane, '|');
+            int idOsobyWPliku = stoi(dane);
+
+            // Jeśli to ID osoby, którą edytowaliśmy, wpisujemy zaktualizowane dane
+            if (idOsobyWPliku == idDoModyfikacji)
+            {
+                plikZapis << idUzytkownikaWPliku << "|"
+                          << zaktualizowanaOsoba.idOsoby << "|"
+                          << zaktualizowanaOsoba.imie << "|"
+//                        << zaktualizowanaOsoba.nazwisko << "|"
+//                        << zaktualizowanaOsoba.numerTelefonu << "|"
+//                        << zaktualizowanaOsoba.adres << "|"
+//                        << zaktualizowanaOsoba.email << "|"
+                          << endl;
+            }
+            else
+            {
+                // Jeśli to inna osoba, po prostu przepisujemy oryginalną linię
+                plikZapis << linia << endl;
+            }
+        }
+        plikOdczyt.close();
+        plikZapis.close();
+
+        // 3. PODMIANA PLIKÓW
+        remove("Ksiazka_adresowa.txt"); // Najpierw musisz usunąć stary plik
+        rename("Ksiazka_adresowa_tymczasowa.txt", "Ksiazka_adresowa.txt");
     }
     else
     {
-        for (const Osoba &osoba : osoby)
-        {
-            cout << "IdUzytkownika: " << idZalogowanegoUzytkownika << endl;
-            cout << "Id: " << osoba.idOsoby << endl;
-            cout << "Imie: " << osoba.imie << endl;
-//            cout << "Nazwisko: " << osoba.nazwisko << endl;
-//            cout << "Numer telefonu: " << osoba.numerTelefonu << endl;
-//            cout << "Adres: " << osoba.adres << endl;
-//            cout << "Email: " << osoba.email << endl;
-            cout << "-------------------" << endl;
-        }
+        cout << "Nie udalo sie otworzyc plikow w celu aktualizacji danych." << endl;
     }
 }
+
 
 int main()
 {
@@ -362,7 +552,7 @@ int main()
 
     wczytajZPlikuOsoby(osoby,idZalogowanegoUzytkownika);
 
-while (true)
+    while (true)
     {
         if (idZalogowanegoUzytkownika == 0)
         {
@@ -395,58 +585,58 @@ while (true)
                 cout << "Nie ma takiej opcji w menu." << endl;
             }
         }
-    else
-    {
-        system("cls");
-        cout << "=== KSIAZKA ADRESOWA (Zalogowany ID: " << idZalogowanegoUzytkownika << ") ===" << endl;
-        cout << "1. Dodaj adresata" << endl;
-        cout << "2. Wyszukaj adresata po imieniu" << endl;
-        cout << "3. Wyszukaj adresata po nazwisku" << endl;
-        cout << "4. Wyswietl wszystkich adresatow" << endl;
-        cout << "5. Usun adresata" << endl;
-        cout << "6. Edytuj adresata" << endl;
-        cout << "7. Zmien haslo" << endl;
-        cout << "8. Wyloguj sie" << endl;
-        cout << "Twoj wybor: ";
-
-        wybor = wczytajZnak();
-
-        switch(wybor)
+        else
         {
-        case '1':
-            dodajOsobe(osoby, idZalogowanegoUzytkownika);
-            break;
-        case '2':
-            wyszukajOsobePoImieniu(osoby,idZalogowanegoUzytkownika);
-            break;
+            system("cls");
+            cout << "=== KSIAZKA ADRESOWA (Zalogowany ID: " << idZalogowanegoUzytkownika << ") ===" << endl;
+            cout << "1. Dodaj adresata" << endl;
+            cout << "2. Wyszukaj adresata po imieniu" << endl;
+            cout << "3. Wyszukaj adresata po nazwisku" << endl;
+            cout << "4. Wyswietl wszystkich adresatow" << endl;
+            cout << "5. Usun adresata" << endl;
+            cout << "6. Edytuj adresata" << endl;
+            cout << "7. Zmien haslo" << endl;
+            cout << "8. Wyloguj sie" << endl;
+            cout << "Twoj wybor: ";
+
+            wybor = wczytajZnak();
+
+            switch(wybor)
+            {
+            case '1':
+                dodajOsobe(osoby, idZalogowanegoUzytkownika);
+                break;
+            case '2':
+                wyszukajOsobePoImieniu(osoby,idZalogowanegoUzytkownika);
+                break;
 //        case '3':
 //            wyszukajOsobePoNazwisku(osoby);
 //            break;
-        case '4':
-            wyswietlWszystkieOsoby(osoby,idZalogowanegoUzytkownika);
-            break;
+            case '4':
+                wyswietlWszystkieOsoby(osoby,idZalogowanegoUzytkownika);
+                break;
 //        case '5':
 //            usunOsobe(osoby);
 //            break;
-//        case '6':
-//            edytujOsobe(osoby);
-//            break;
+        case '6':
+            edytujOsobe(osoby,idZalogowanegoUzytkownika);
+            break;
 //        case '7':
 //            zmienHaslo(uzytkownicy);
 //            break;
-        case '8':
-            idZalogowanegoUzytkownika = 0;
-            cout << "Wylogowano pomyslnie." << endl;
-            osoby.clear();
-            break;
-        default:
-            cout << "Nie ma takiej opcji w menu." << endl;
+            case '8':
+                idZalogowanegoUzytkownika = 0;
+                cout << "Wylogowano pomyslnie." << endl;
+                osoby.clear();
+                break;
+            default:
+                cout << "Nie ma takiej opcji w menu." << endl;
+            }
+            system("pause");
         }
-        system("pause");
     }
-}
 
 
-return 0;
+    return 0;
 
 }
