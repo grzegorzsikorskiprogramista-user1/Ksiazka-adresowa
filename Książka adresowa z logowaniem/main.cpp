@@ -97,14 +97,14 @@ void wczytajZPlikuOsoby(vector<Osoba> &osoby,int idZalogowanegoUzytkownika)
             wczytanaOsoba.idOsoby = stoi(dane);
             getline(strumien, dane, '|');
             wczytanaOsoba.imie = dane;
-//            getline(strumien, dane, '|');
-//            wczytanaOsoba.nazwisko = dane;
-//            getline(strumien, dane, '|');
-//            wczytanaOsoba.numerTelefonu = dane;
-//            getline(strumien, dane, '|');
-//            wczytanaOsoba.adres = dane;
-//            getline(strumien, dane, '|');
-//            wczytanaOsoba.email = dane;
+            getline(strumien, dane, '|');
+            wczytanaOsoba.nazwisko = dane;
+            getline(strumien, dane, '|');
+            wczytanaOsoba.numerTelefonu = dane;
+            getline(strumien, dane, '|');
+            wczytanaOsoba.adres = dane;
+            getline(strumien, dane, '|');
+            wczytanaOsoba.email = dane;
 
             if (idOsobyZalogowanej == idZalogowanegoUzytkownika)
             {
@@ -137,14 +137,14 @@ void wczytajZPlikuOsobyWszystkie(vector<Osoba> &osoby)
             wczytanaOsoba.idOsoby = stoi(dane);
             getline(strumien, dane, '|');
             wczytanaOsoba.imie = dane;
-//            getline(strumien, dane, '|');
-//            wczytanaOsoba.nazwisko = dane;
-//            getline(strumien, dane, '|');
-//            wczytanaOsoba.numerTelefonu = dane;
-//            getline(strumien, dane, '|');
-//            wczytanaOsoba.adres = dane;
-//            getline(strumien, dane, '|');
-//            wczytanaOsoba.email = dane;
+            getline(strumien, dane, '|');
+            wczytanaOsoba.nazwisko = dane;
+            getline(strumien, dane, '|');
+            wczytanaOsoba.numerTelefonu = dane;
+            getline(strumien, dane, '|');
+            wczytanaOsoba.adres = dane;
+            getline(strumien, dane, '|');
+            wczytanaOsoba.email = dane;
 
             osoby.push_back(wczytanaOsoba);
 
@@ -225,9 +225,6 @@ void rejestracja(vector<Uzytkownik> &uzytkownicy)
 
     if (plik.good())
     {
-//        plik << nowyUzytkownik.idOsoby << "|" << nowyUzytkownik.imie << "|" << nowyUzytkownik.nazwisko << "|"
-//             << nowyUzytkownik.numerTelefonu << "|" << nowyUzytkownik.adres << "|" << nowyUzytkownik.email << "|" << endl;
-//        plik.close();
         plik << nowyUzytkownik.idOsoby << "|" << nowyUzytkownik.nazwa << "|" << nowyUzytkownik.haslo << endl;
         plik.close();
 
@@ -236,6 +233,41 @@ void rejestracja(vector<Uzytkownik> &uzytkownicy)
     else
     {
         cout << "Nie udalo sie otworzyc pliku i zapisac danych." << endl;
+    }
+}
+
+void zmienHaslo(vector<Uzytkownik> &uzytkownicy, int idZalogowanegoUzytkownika)
+{
+    string noweHaslo;
+    cout << "Podaj nowe haslo: ";
+    cin >> noweHaslo;
+
+    for (size_t i = 0; i < uzytkownicy.size(); i++)
+    {
+
+        if (uzytkownicy[i].idOsoby == idZalogowanegoUzytkownika)
+        {
+            uzytkownicy[i].haslo = noweHaslo;
+            cout << "Haslo zostalo zmienione." << endl;
+            break;
+        }
+    }
+
+    fstream plik;
+    plik.open("Uzytkownicy.txt", ios::out);
+    if (plik.good())
+    {
+        for (size_t i = 0; i < uzytkownicy.size(); i++)
+        {
+            plik << uzytkownicy[i].idOsoby << "|"
+                 << uzytkownicy[i].nazwa << "|"
+                 << uzytkownicy[i].haslo << endl;
+        }
+        plik.close();
+    }
+    else
+    {
+        cout << "Nie udalo sie otworzyc pliku do zapisu." << endl;
     }
 }
 
@@ -278,14 +310,14 @@ void dodajOsobe(vector<Osoba> &osoby,int idZalogowanegoUzytkownika)
 
     cout << "Imie: ";
     nowaOsoba.imie = wczytajLinie();
-//    cout << "Nazwisko: ";
-//    nowaOsoba.nazwisko = wczytajLinie();
-//    cout << "Numer telefonu: ";
-//    nowaOsoba.numerTelefonu = wczytajLinie();
-//    cout << "Adres: ";
-//    nowaOsoba.adres = wczytajLinie();
-//    cout << "Email: ";
-//    nowaOsoba.email = wczytajLinie();
+    cout << "Nazwisko: ";
+    nowaOsoba.nazwisko = wczytajLinie();
+    cout << "Numer telefonu: ";
+    nowaOsoba.numerTelefonu = wczytajLinie();
+    cout << "Adres: ";
+    nowaOsoba.adres = wczytajLinie();
+    cout << "Email: ";
+    nowaOsoba.email = wczytajLinie();
 
     nowaOsoba.idOsoby = pobierzOstatnieIdOsobyZPliku() + 1;
 
@@ -296,11 +328,9 @@ void dodajOsobe(vector<Osoba> &osoby,int idZalogowanegoUzytkownika)
 
     if (plik.good())
     {
-        plik << idZalogowanegoUzytkownika << "|" << nowaOsoba.idOsoby << "|" << nowaOsoba.imie << endl;
+        plik << idZalogowanegoUzytkownika << "|" << nowaOsoba.idOsoby << "|" << nowaOsoba.imie << "|" << nowaOsoba.nazwisko << "|"
+             << nowaOsoba.numerTelefonu << "|" << nowaOsoba.adres << "|" << nowaOsoba.email << "|" << endl;
         plik.close();
-//        plik << idZalogowanegoUzytkownika << "|" << nowaOsoba.idOsoby << "|" << nowaOsoba.imie << "|" << nowaOsoba.nazwisko << "|"
-//             << nowaOsoba.numerTelefonu << "|" << nowaOsoba.adres << "|" << nowaOsoba.email << "|" << endl;
-//        plik.close();
         cout << "Osoba zostala dodana!" << endl;
     }
     else
@@ -323,10 +353,10 @@ void wyszukajOsobePoImieniu(const vector<Osoba> &osoby,int idZalogowanegoUzytkow
             cout << "IdUzytkownika: " << idZalogowanegoUzytkownika << endl;
             cout << "Id: " << osoba.idOsoby << endl;
             cout << "Imie: " << osoba.imie << endl;
-//            cout << "Nazwisko: " << osoba.nazwisko << endl;
-//            cout << "Numer telefonu: " << osoba.numerTelefonu << endl;
-//            cout << "Adres: " << osoba.adres << endl;
-//            cout << "Email: " << osoba.email << endl;
+            cout << "Nazwisko: " << osoba.nazwisko << endl;
+            cout << "Numer telefonu: " << osoba.numerTelefonu << endl;
+            cout << "Adres: " << osoba.adres << endl;
+            cout << "Email: " << osoba.email << endl;
             cout << "-------------------" << endl;
             znaleziono = true;
         }
@@ -351,11 +381,11 @@ void wyszukajOsobePoNazwisku(const vector<Osoba> &osoby,int idZalogowanegoUzytko
         {
             cout << "IdUzytkownika: " << idZalogowanegoUzytkownika << endl;
             cout << "Id: " << osoba.idOsoby << endl;
-//            cout << "Imie: " << osoba.imie << endl;
+            cout << "Imie: " << osoba.imie << endl;
             cout << "Nazwisko: " << osoba.nazwisko << endl;
-//            cout << "Numer telefonu: " << osoba.numerTelefonu << endl;
-//            cout << "Adres: " << osoba.adres << endl;
-//            cout << "Email: " << osoba.email << endl;
+            cout << "Numer telefonu: " << osoba.numerTelefonu << endl;
+            cout << "Adres: " << osoba.adres << endl;
+            cout << "Email: " << osoba.email << endl;
             cout << "-------------------" << endl;
             znaleziono = true;
         }
@@ -366,46 +396,28 @@ void wyszukajOsobePoNazwisku(const vector<Osoba> &osoby,int idZalogowanegoUzytko
         cout << "Nie ma takiej osoby w bazie." << endl;
     }
 }
+
+
 void wyswietlWszystkieOsoby(const vector<Osoba> &osoby, int idZalogowanegoUzytkownika)
-
 {
-
     if (osoby.empty())
-
     {
-
         cout << "Baza jest pusta." << endl;
-
     }
-
     else
-
     {
-
         for (const Osoba &osoba : osoby)
-
         {
-
             cout << "IdUzytkownika: " << idZalogowanegoUzytkownika << endl;
-
             cout << "Id: " << osoba.idOsoby << endl;
-
             cout << "Imie: " << osoba.imie << endl;
-
-//            cout << "Nazwisko: " << osoba.nazwisko << endl;
-
-//            cout << "Numer telefonu: " << osoba.numerTelefonu << endl;
-
-//            cout << "Adres: " << osoba.adres << endl;
-
-//            cout << "Email: " << osoba.email << endl;
-
+            cout << "Nazwisko: " << osoba.nazwisko << endl;
+            cout << "Numer telefonu: " << osoba.numerTelefonu << endl;
+            cout << "Adres: " << osoba.adres << endl;
+            cout << "Email: " << osoba.email << endl;
             cout << "-------------------" << endl;
-
         }
-
     }
-
 }
 
 void edytujOsobe(vector<Osoba> &osoby, int idZalogowanegoUzytkownika)
@@ -425,10 +437,10 @@ void edytujOsobe(vector<Osoba> &osoby, int idZalogowanegoUzytkownika)
             znaleziono = true;
             cout << "Podaj, ktora dana chcesz zmienic: " << endl;
             cout << "1. Imie" << endl;
-//          cout << "2. Nazwisko" << endl;
-//          cout << "3. Numer telefonu" << endl;
-//          cout << "4. Adres" << endl;
-//          cout << "5. Email" << endl;
+            cout << "2. Nazwisko" << endl;
+            cout << "3. Numer telefonu" << endl;
+            cout << "4. Adres" << endl;
+            cout << "5. Email" << endl;
             cout << "9. Wyjscie do poprzedniego menu" << endl;
             cout << "-------------------" << endl;
 
@@ -509,10 +521,10 @@ void edytujOsobe(vector<Osoba> &osoby, int idZalogowanegoUzytkownika)
                 plikZapis << idUzytkownikaWPliku << "|"
                           << zaktualizowanaOsoba.idOsoby << "|"
                           << zaktualizowanaOsoba.imie << "|"
-//                        << zaktualizowanaOsoba.nazwisko << "|"
-//                        << zaktualizowanaOsoba.numerTelefonu << "|"
-//                        << zaktualizowanaOsoba.adres << "|"
-//                        << zaktualizowanaOsoba.email << "|"
+                          << zaktualizowanaOsoba.nazwisko << "|"
+                          << zaktualizowanaOsoba.numerTelefonu << "|"
+                          << zaktualizowanaOsoba.adres << "|"
+                          << zaktualizowanaOsoba.email << "|"
                           << endl;
             }
             else
@@ -573,7 +585,6 @@ void usunOsobe(vector<Osoba> &osoby, int idZalogowanegoUzytkownika)
             string dane;
 
             getline(strumien, dane, '|');
-//            int idUzytkownikaWPliku = stoi(dane);
 
             getline(strumien, dane, '|');
             int idOsobyWPliku = stoi(dane);
@@ -668,21 +679,21 @@ int main()
             case '2':
                 wyszukajOsobePoImieniu(osoby,idZalogowanegoUzytkownika);
                 break;
-//        case '3':
-//            wyszukajOsobePoNazwisku(osoby);
-//            break;
+            case '3':
+                wyszukajOsobePoNazwisku(osoby, idZalogowanegoUzytkownika);
+                break;
             case '4':
                 wyswietlWszystkieOsoby(osoby,idZalogowanegoUzytkownika);
                 break;
-        case '5':
-            usunOsobe(osoby,idZalogowanegoUzytkownika);
-            break;
-        case '6':
-            edytujOsobe(osoby,idZalogowanegoUzytkownika);
-            break;
-//        case '7':
-//            zmienHaslo(uzytkownicy);
-//            break;
+            case '5':
+                usunOsobe(osoby,idZalogowanegoUzytkownika);
+                break;
+            case '6':
+                edytujOsobe(osoby,idZalogowanegoUzytkownika);
+                break;
+            case '7':
+                zmienHaslo(uzytkownicy,idZalogowanegoUzytkownika);
+                break;
             case '8':
                 idZalogowanegoUzytkownika = 0;
                 cout << "Wylogowano pomyslnie." << endl;
